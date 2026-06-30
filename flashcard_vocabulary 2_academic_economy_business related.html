@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flashcard Kosakata Akademik & Profesional</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* CSS khusus untuk animasi 3D kartu (Flip Effect) */
+        .perspective-1000 {
+            perspective: 1000px;
+        }
+        .transform-style-3d {
+            transform-style: preserve-3d;
+        }
+        .backface-hidden {
+            backface-visibility: hidden;
+        }
+        .rotate-y-180 {
+            transform: rotateY(180deg);
+        }
+        .card-inner {
+            transition: transform 0.6s cubic-bezier(0.4, 0.2, 0.2, 1);
+        }
+        /* Memastikan sentuhan / klik pada mobile berjalan mulus */
+        .touch-action-manipulation {
+            touch-action: manipulation;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 font-sans min-h-screen flex flex-col items-center py-10 px-4">
+
+    <!-- Header -->
+    <div class="max-w-4xl w-full text-center mb-8">
+        <h1 class="text-3xl font-bold text-blue-900 mb-2">Flashcard Vocabulary</h1>
+        <p class="text-slate-600 mb-6">Academic, Business, Economy and professional related words.</p>
+        
+        <!-- Filter Kategori -->
+        <div class="relative">
+            <select id="category-filter" class="w-full sm:w-auto bg-white border border-slate-300 text-slate-700 py-2 px-4 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 appearance-none cursor-pointer">
+                <option value="Semua">Semua Kategori</option>
+                <option value="Ekonomi & Keuangan Negara">Ekonomi & Keuangan Negara</option>
+                <option value="Bisnis & Manajemen Perusahaan">Bisnis & Manajemen Perusahaan</option>
+                <option value="Perpajakan & Transaksi Keuangan">Perpajakan & Transaksi Keuangan</option>
+                <option value="Akademik & Metodologi Penelitian">Akademik & Metodologi Penelitian</option>
+                <option value="Transisi & Logika Berpikir">Transisi & Logika Berpikir</option>
+                <option value="Kosa Kata Spesifik & Filosofis">Kosa Kata Spesifik & Filosofis</option>
+                <option value="Frasa Akademik Lanjutan">Frasa Akademik Lanjutan</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- Area Kartu Utama -->
+    <div id="cards-container" class="w-full max-w-5xl grid grid-cols-1 md:grid-cols-3 gap-6">
+        <!-- Kartu akan di-generate oleh JavaScript di sini -->
+    </div>
+    
+    <!-- Info Halaman -->
+    <div class="mt-6 text-sm font-medium text-slate-500">
+        Halaman <span id="current-page">1</span> dari <span id="total-pages">1</span> 
+        (Total <span id="total-cards">0</span> Kosakata)
+    </div>
+
+    <!-- Kontrol Navigasi -->
+    <div class="w-full max-w-5xl flex justify-between items-center mt-6 gap-4">
+        <button onclick="prevPage()" class="flex-1 max-w-xs bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 font-semibold py-3 px-4 rounded-xl shadow-sm transition duration-200 flex justify-center items-center gap-2">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+            Sebelumnya
+        </button>
+        
+        <button onclick="shuffleCards()" class="p-3 bg-white border border-slate-300 text-slate-700 hover:bg-blue-50 hover:text-blue-600 rounded-xl shadow-sm transition duration-200" title="Acak Kartu">
+            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 18h1.4c1.3 0 2.5-.6 3.3-1.7l4.1-6.6c.7-1.1 2-1.7 3.3-1.7H22"/><path d="m18 2 4 4-4 4"/><path d="M2 6h1.9c1.5 0 2.9.9 3.6 2.2"/><path d="M22 18h-5.9c-1.3 0-2.6-.7-3.3-1.8l-.5-.8"/><path d="m18 14 4 4-4 4"/></svg>
+        </button>
+
+        <button onclick="nextPage()" class="flex-1 max-w-xs bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-4 rounded-xl shadow-sm transition duration-200 flex justify-center items-center gap-2">
+            Selanjutnya
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+        </button>
+    </div>
+
+    <!-- Data dan Logika JavaScript -->
+    <script>
+        // Data master seluruh kosakata
+        const masterData = [
+            // Kategori 1: Ekonomi & Keuangan Negara
+            { term: "National income", definition: "Pendapatan nasional", context: "Digunakan untuk membahas kesehatan ekonomi suatu negara.", category: "Ekonomi & Keuangan Negara" },
+            { term: "Eminent economist", definition: "Ekonom terkemuka", context: "Penyebutan subjek ahli dengan kata sifat yang kuat.", example: "An eminent economist served as a governor of the central bank.", category: "Ekonomi & Keuangan Negara" },
+            { term: "Governor of the central bank", definition: "Gubernur bank sentral", context: "", category: "Ekonomi & Keuangan Negara" },
+            { term: "National life", definition: "Kehidupan nasional", context: "Kehidupan ekonomi atau spiritual dalam skala nasional.", category: "Ekonomi & Keuangan Negara" },
+            { term: "Economic theory", definition: "Teori ekonomi", context: "Gunakan saat merujuk pada dasar analisis Anda.", category: "Ekonomi & Keuangan Negara" },
+            { term: "Fiscally optimized", definition: "Dioptimalkan secara fiskal", context: "Frasa formal untuk menunjukkan efisiensi keuangan.", example: "Project proposals must be fiscally optimized to target core issues effectively.", category: "Ekonomi & Keuangan Negara" },
+
+            // Kategori 2: Bisnis & Manajemen Perusahaan
+            { term: "Employee turnover", definition: "Angka perputaran karyawan", context: "Sangat berguna untuk membahas isu manajemen SDM (Laju keluar-masuknya karyawan).", example: "At Girox Foods, we are experiencing an annual employee turnover of about 12 per cent.", category: "Bisnis & Manajemen Perusahaan" },
+            { term: "Industry standard", definition: "Standar industri", context: "Tolok ukur untuk membandingkan performa perusahaan.", category: "Bisnis & Manajemen Perusahaan" },
+            { term: "Employee retention", definition: "Retensi karyawan", context: "Kemampuan perusahaan menjaga karyawannya agar tidak keluar; lawan dari turnover.", example: "The report offers recommendations to increase employee retention and satisfaction.", category: "Bisnis & Manajemen Perusahaan" },
+            { term: "Hierarchical structure", definition: "Struktur hierarki", context: "Organisasi berdasarkan urutan tingkatan wewenang tradisional.", example: "A rigid hierarchical structure can sometimes contribute to a toxic workplace environment.", category: "Bisnis & Manajemen Perusahaan" },
+            { term: "Advancement opportunities", definition: "Peluang kemajuan / naik jabatan", context: "Kesempatan untuk naik jabatan atau berkembang dalam karier.", example: "Lack of growth or advancement opportunities often pushes staff to look for different jobs.", category: "Bisnis & Manajemen Perusahaan" },
+            { term: "Misalignment", definition: "Ketidaksesuaian", context: "Perbedaan antara nilai personal dengan misi perusahaan.", example: "A misalignment between personal values and company mission leads to quitting.", category: "Bisnis & Manajemen Perusahaan" },
+            { term: "Automation", definition: "Automasi", context: "Penggantian tenaga manusia (tugas manual) dengan mesin/teknologi.", example: "We must equip the future generation for when automation fully takes over the workplace.", category: "Bisnis & Manajemen Perusahaan" },
+            { term: "Entrust their operations", definition: "Mempercayakan operasional", context: "Misalnya mendelegasikan kepada teknologi atau pihak ketiga.", category: "Bisnis & Manajemen Perusahaan" },
+            { term: "Mundane", definition: "Membosankan / Biasa", context: "Pekerjaan rutin yang tidak menantang.", example: "Industries will entrust tools like RPA to handle mundane tasks to increase productivity.", category: "Bisnis & Manajemen Perusahaan" },
+            { term: "Agile", definition: "Tangkas", context: "Kemampuan untuk beradaptasi dengan cepat di lingkungan kompleks.", example: "To be successful, the ability to adapt and be agile will be essential.", category: "Bisnis & Manajemen Perusahaan" },
+            { term: "Transferable skills", definition: "Keterampilan yang dapat dialihkan", context: "Keterampilan yang berguna di berbagai jenis pekerjaan.", example: "The worker of the future will need transferable problem-solving and critical thinking skills.", category: "Bisnis & Manajemen Perusahaan" },
+            { term: "Profit margin", definition: "Margin keuntungan", context: "Rasio profitabilitas untuk mengukur seberapa besar pendapatan yang menjadi laba bersih.", example: "By reducing production costs, the company successfully increased its profit margin.", category: "Bisnis & Manajemen Perusahaan" },
+            { term: "Stakeholder", definition: "Pemangku kepentingan", context: "Pihak-pihak yang memiliki kepentingan atau terpengaruh oleh keputusan sebuah perusahaan.", example: "The board of directors called a meeting to address stakeholder concerns.", category: "Bisnis & Manajemen Perusahaan" },
+
+            // Kategori 3: Perpajakan & Transaksi Keuangan
+            { term: "Expropriated", definition: "Diambil alih (Ekskropriasi)", context: "Diambil alih oleh otoritas/pemerintah terkait aset/properti.", category: "Perpajakan & Transaksi Keuangan" },
+            { term: "Compensation and benefits", definition: "Kompensasi dan tunjangan", context: "Terminologi profesional untuk gaji dan fasilitas.", category: "Perpajakan & Transaksi Keuangan" },
+            { term: "Tangible asset", definition: "Aset berwujud", context: "Aset (seperti properti atau mesin) yang memiliki nilai finansial nyata.", category: "Perpajakan & Transaksi Keuangan" },
+            { term: "Turn a profit", definition: "Menghasilkan keuntungan", context: "Frasa yang lebih elegan daripada sekadar 'make money'.", category: "Perpajakan & Transaksi Keuangan" },
+            { term: "Production costs", definition: "Biaya produksi", context: "", category: "Perpajakan & Transaksi Keuangan" },
+            { term: "Wage theft", definition: "Pencurian upah", context: "Istilah kuat untuk praktik ilegal perusahaan tidak membayar hak karyawan.", example: "Issues such as unpaid leave and wage theft are vital concerns for workers.", category: "Perpajakan & Transaksi Keuangan" },
+            { term: "Tax evasion", definition: "Penggelapan pajak", context: "Praktik ilegal dengan sengaja menghindari pembayaran pajak yang sebenarnya kepada negara.", example: "The billionaire was investigated by the government for massive tax evasion.", category: "Perpajakan & Transaksi Keuangan" },
+            { term: "Tax deductible", definition: "Dapat dikurangkan dari pajak", context: "Pengeluaran yang diizinkan undang-undang untuk mengurangi jumlah total pajak yang harus dibayar.", example: "Donations made to registered non-profit organizations are usually tax deductible.", category: "Perpajakan & Transaksi Keuangan" },
+            { term: "Fiscal year", definition: "Tahun fiskal", context: "Periode 12 bulan yang digunakan untuk tujuan pelaporan akuntansi dan pajak.", example: "The corporation will release its comprehensive annual report at the end of the current fiscal year.", category: "Perpajakan & Transaksi Keuangan" },
+
+            // Kategori 4: Akademik & Metodologi Penelitian
+            { term: "Eminent", definition: "Terkemuka", context: "Digunakan untuk menyebut pakar yang sangat dihormati.", example: "An eminent economist served as a governor of the central bank.", category: "Akademik & Metodologi Penelitian" },
+            { term: "Peer-reviewed", definition: "Ditinjau sejawat", context: "Standar emas untuk artikel ilmiah berkualitas.", example: "He has written over 100 peer-reviewed articles in prestigious journals.", category: "Akademik & Metodologi Penelitian" },
+            { term: "Empirical support", definition: "Dukungan empiris", context: "Bukti yang didasarkan pada data nyata/eksperimen.", example: "Statistics serve as critical indicators that provide empirical support for claims made within the text.", category: "Akademik & Metodologi Penelitian" },
+            { term: "Underlying implications", definition: "Implikasi mendasar", context: "Makna atau dampak tersirat di balik suatu data.", example: "One must be adequately attuned to the underlying implications of the data.", category: "Akademik & Metodologi Penelitian" },
+            { term: "Proportionally", definition: "Secara proporsional", context: "Digunakan untuk membandingkan angka secara adil.", example: "The unemployment rate in country A is more than double that of country B proportionally.", category: "Akademik & Metodologi Penelitian" },
+            { term: "Referential mode", definition: "Mode referensial", context: "Konteks bahasa yang fokus pada akurasi topik/data.", example: "Informative writing operates on the referential mode, choosing words based on their exactness.", category: "Akademik & Metodologi Penelitian" },
+
+            // Kategori 5: Transisi & Logika Berpikir
+            { term: "The former / The latter", definition: "Yang pertama / Yang terakhir disebut", context: "Merujuk balik pada subjek tanpa repetisi kata.", example: "Boys get cars while girls get dolls. The former build things, whereas the latter learn to care.", category: "Transisi & Logika Berpikir" },
+            { term: "Coupled with", definition: "Ditambah dengan", context: "Digunakan untuk menggabungkan dua faktor penyebab.", example: "Coupled with the influence of family, many young women choose careers in health.", category: "Transisi & Logika Berpikir" },
+            { term: "Given these points", definition: "Mengingat poin-poin tersebut", context: "Menarik kesimpulan dari argumen sebelumnya.", example: "Given these points, technological advancements are bound to change our skills.", category: "Transisi & Logika Berpikir" },
+            { term: "Owing to", definition: "Karena / Disebabkan oleh", context: "Alternatif lebih formal untuk 'because of'.", example: "Owing to its straightforwardness, the passage is easy to follow.", category: "Transisi & Logika Berpikir" },
+            { term: "One justification for", definition: "Salah satu pembenaran untuk", context: "Memberikan alasan logis atas sebuah posisi.", example: "One justification for a gap year is that students gain real-world experience.", category: "Transisi & Logika Berpikir" },
+            { term: "On balance", definition: "Setelah mempertimbangkan semua sisi", context: "Digunakan di kesimpulan esai.", example: "On balance, therefore, I believe live music is worth the cost.", category: "Transisi & Logika Berpikir" },
+            { term: "Consequently", definition: "Sebagai konsekuensinya", context: "Kata penghubung tingkat tinggi untuk menunjukkan akibat.", category: "Transisi & Logika Berpikir" },
+            { term: "Furthermore", definition: "Selanjutnya / Terlebih lagi", context: "Kata penghubung untuk menambahkan poin pendukung yang kuat.", category: "Transisi & Logika Berpikir" },
+
+            // Kategori 6: Kosa Kata Spesifik & Filosofis
+            { term: "Autochthonous", definition: "Asli / Pribumi", context: "Berasal dari tanah atau daerah tersebut.", example: "The average autochthonous Irishman is close to patriotism.", category: "Kosa Kata Spesifik & Filosofis" },
+            { term: "Lagniappe", definition: "Bonus / Tambahan", context: "Sesuatu yang diberikan lebih sebagai tanda niat baik.", example: "Giving the watch an extra hour as lagniappe created a good feeling among the crew.", category: "Kosa Kata Spesifik & Filosofis" },
+            { term: "Mumchance", definition: "Diam seribu bahasa", context: "Terpaku diam karena terkejut.", example: "We stood there mumchance, wondering what this construction was.", category: "Kosa Kata Spesifik & Filosofis" },
+            { term: "Planned obsolescence", definition: "Keusangan terencana", context: "Strategi bisnis membuat barang cepat rusak agar konsumen membeli lagi.", example: "Industry profit grew as planned obsolescence became a common practice.", category: "Kosa Kata Spesifik & Filosofis" },
+            { term: "Cross-cultural intelligence", definition: "Kecerdasan lintas budaya", context: "Kemampuan berinteraksi dengan berbagai budaya.", example: "Workers rated cross-cultural intelligence as the most important skill needed.", category: "Kosa Kata Spesifik & Filosofis" },
+            { term: "Transparency", definition: "Transparansi", context: "Keterbukaan dalam komunikasi atau kebijakan.", example: "Increased transparency leads to increased trust and informed decision making.", category: "Kosa Kata Spesifik & Filosofis" },
+            
+            // Kategori 7: Frasa Akademik Lanjutan
+            { term: "Precise collocations", definition: "Kolokasi tepat", context: "Menggabungkan kata secara natural dalam bahasa Inggris.", example: "Use natural-sounding collocations like 'equal opportunities' or 'role model'.", category: "Frasa Akademik Lanjutan" },
+            { term: "Natural-sounding collocations", definition: "Kolokasi yang natural", context: "Contohnya: 'equal opportunities' atau 'leading researcher'.", category: "Frasa Akademik Lanjutan" },
+            { term: "Referencing Sophistication", definition: "Kecanggihan Referensi", context: "Teknik menggunakan 'the former' dan 'the latter' agar tulisan lebih elegan.", category: "Frasa Akademik Lanjutan" }
+        ];
+
+        // State Aplikasi
+        let currentCards = [...masterData];
+        let currentPage = 0;
+        const cardsPerPage = 3;
+
+        // Elemen DOM
+        const cardsContainer = document.getElementById('cards-container');
+        const categoryFilter = document.getElementById('category-filter');
+        const pageInfo = document.getElementById('current-page');
+        const totalPagesInfo = document.getElementById('total-pages');
+        const totalCardsInfo = document.getElementById('total-cards');
+
+        // Fungsi Memperbarui Tampilan Grid Kartu
+        function updateCardDisplay() {
+            if (currentCards.length === 0) {
+                cardsContainer.innerHTML = '<p class="text-center col-span-3 text-slate-500">Tidak ada kartu di kategori ini.</p>';
+                pageInfo.innerText = 0;
+                totalPagesInfo.innerText = 0;
+                totalCardsInfo.innerText = 0;
+                return;
+            }
+            
+            const totalPages = Math.ceil(currentCards.length / cardsPerPage);
+            // Validasi currentPage agar tidak kelebihan saat ganti filter
+            if (currentPage >= totalPages) currentPage = 0;
+
+            const startIndex = currentPage * cardsPerPage;
+            const endIndex = Math.min(startIndex + cardsPerPage, currentCards.length);
+            const cardsToShow = currentCards.slice(startIndex, endIndex);
+
+            // Generate HTML untuk kartu-kartu
+            cardsContainer.innerHTML = cardsToShow.map((card, idx) => {
+                const actualIndex = startIndex + idx + 1;
+                return `
+                <div class="h-80 perspective-1000 cursor-pointer touch-action-manipulation" onclick="flipCard(this)">
+                    <div class="relative w-full h-full transform-style-3d card-inner rounded-2xl shadow-xl transition-transform duration-500">
+                        <!-- Sisi Depan -->
+                        <div class="absolute w-full h-full backface-hidden bg-white rounded-2xl border-t-4 border-blue-600 flex flex-col justify-center items-center p-6 text-center shadow-lg">
+                            <span class="absolute top-4 left-4 text-[10px] font-semibold text-blue-600 uppercase tracking-wider bg-blue-50 py-1 px-2 rounded-full">${getShortCategory(card.category)}</span>
+                            <span class="absolute top-4 right-4 text-xs text-slate-400 font-medium">#${actualIndex}</span>
+                            
+                            <h2 class="text-2xl font-bold text-slate-800 mb-2 mt-4">${card.term}</h2>
+                            <p class="text-xs text-slate-500 mt-auto mb-2 animate-pulse">Ketuk kartu untuk arti</p>
+                        </div>
+                        
+                        <!-- Sisi Belakang -->
+                        <div class="absolute w-full h-full backface-hidden bg-blue-50 rounded-2xl border-t-4 border-amber-500 flex flex-col justify-center items-center p-6 text-center shadow-lg rotate-y-180">
+                             <span class="absolute top-4 left-4 text-[10px] font-semibold text-amber-600 uppercase tracking-wider bg-amber-100 py-1 px-2 rounded-full">${getShortCategory(card.category)}</span>
+                             
+                            <h3 class="text-lg font-bold text-slate-800 mb-2 mt-4">${card.definition}</h3>
+                            ${card.context ? `<p class="text-sm text-slate-600 italic mb-4">${card.context}</p>` : ''}
+                            
+                            ${card.example ? `
+                            <div class="mt-auto p-3 bg-white rounded-lg shadow-sm border border-slate-200 w-full text-left">
+                                <p class="text-[10px] font-semibold text-slate-500 uppercase mb-1">Contoh:</p>
+                                <p class="text-xs text-slate-700 font-medium leading-relaxed">"${card.example}"</p>
+                            </div>` : ''}
+                        </div>
+                    </div>
+                </div>
+                `;
+            }).join('');
+
+            // Update Counter
+            pageInfo.innerText = currentPage + 1;
+            totalPagesInfo.innerText = totalPages;
+            totalCardsInfo.innerText = currentCards.length;
+        }
+
+        // Singkatkan nama kategori untuk badge di kartu
+        function getShortCategory(cat) {
+            const map = {
+                "Ekonomi & Keuangan Negara": "Ekonomi",
+                "Bisnis & Manajemen Perusahaan": "Bisnis",
+                "Perpajakan & Transaksi Keuangan": "Keuangan",
+                "Akademik & Metodologi Penelitian": "Akademik",
+                "Transisi & Logika Berpikir": "Logika",
+                "Kosa Kata Spesifik & Filosofis": "Filosofis",
+                "Frasa Akademik Lanjutan": "Frasa Lanjutan"
+            };
+            return map[cat] || cat;
+        }
+
+        // Interaksi Kartu (Flip individual)
+        function flipCard(element) {
+            const inner = element.querySelector('.card-inner');
+            inner.classList.toggle('rotate-y-180');
+        }
+
+        // Navigasi Selanjutnya (Halaman)
+        function nextPage() {
+            const totalPages = Math.ceil(currentCards.length / cardsPerPage);
+            if (totalPages === 0) return;
+            
+            cardsContainer.style.opacity = '0';
+            setTimeout(() => {
+                currentPage = (currentPage + 1) % totalPages;
+                updateCardDisplay();
+                cardsContainer.style.opacity = '1';
+            }, 150);
+        }
+
+        // Navigasi Sebelumnya (Halaman)
+        function prevPage() {
+            const totalPages = Math.ceil(currentCards.length / cardsPerPage);
+            if (totalPages === 0) return;
+
+            cardsContainer.style.opacity = '0';
+            setTimeout(() => {
+                currentPage = (currentPage - 1 + totalPages) % totalPages;
+                updateCardDisplay();
+                cardsContainer.style.opacity = '1';
+            }, 150);
+        }
+
+        // Fitur Acak (Shuffle)
+        function shuffleCards() {
+            // Algoritma Fisher-Yates
+            for (let i = currentCards.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [currentCards[i], currentCards[j]] = [currentCards[j], currentCards[i]];
+            }
+            currentPage = 0;
+            updateCardDisplay();
+            
+            // Efek visual tombol ditekan
+            const btn = event.currentTarget;
+            btn.classList.add('scale-95', 'bg-blue-100');
+            setTimeout(() => btn.classList.remove('scale-95', 'bg-blue-100'), 150);
+        }
+
+        // Event Listener untuk Filter
+        categoryFilter.addEventListener('change', (e) => {
+            const selected = e.target.value;
+            if (selected === "Semua") {
+                currentCards = [...masterData];
+            } else {
+                currentCards = masterData.filter(card => card.category === selected);
+            }
+            currentPage = 0;
+            updateCardDisplay();
+        });
+
+        // Event Listener untuk Keyboard Arrows
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight') nextPage();
+            if (e.key === 'ArrowLeft') prevPage();
+        });
+
+        // Setup animasi transisi opasitas untuk container grid
+        cardsContainer.style.transition = 'opacity 0.15s ease-in-out';
+
+        // Inisialisasi awal
+        updateCardDisplay();
+
+    </script>
+</body>
+</html>
